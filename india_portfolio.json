@@ -1,0 +1,35 @@
+{
+  "cash": 505102.797395508,
+  "positions": {
+    "RELIANCE.NS": {
+      "qty": 75,
+      "entry": 1316.0999755859375,
+      "stop": 1250.29,
+      "target": 1513.51
+    },
+    "TCS.NS": {
+      "qty": 37,
+      "entry": 2650.60009765625,
+      "stop": 2518.07,
+      "target": 3048.19
+    },
+    "HDFCBANK.NS": {
+      "qty": 115,
+      "entry": 867.0,
+      "stop": 823.65,
+      "target": 997.05
+    },
+    "INFY.NS": {
+      "qty": 81,
+      "entry": 1224.0999755859375,
+      "stop": 1162.89,
+      "target": 1407.71
+    },
+    "ICICIBANK.NS": {
+      "qty": 59,
+      "entry": 1674.0,
+      "stop": 1590.3,
+      "target": 1925.1
+    }
+  }
+}
