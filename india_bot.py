@@ -152,4 +152,4 @@ def main():
     print(f"\nCash: {cash:,.0f} | Equity: {equity:,.0f} | "
           f"Return: {(equity / START_CASH - 1):.2%}")
 
-main(
+main()
