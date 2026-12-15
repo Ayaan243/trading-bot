@@ -1,0 +1,17 @@
+INDIA PAPER BOT - 2026-12-15
+Equity: Rs 995,500
+Today: +75 (+0.01%)
+Total return: -4,500 (-0.45%)
+Nifty today: +0.26%
+Max drawdown: -0.41%
+Cash: Rs 505,103
+
+Trades today:
+  none
+
+Open positions:
+  RELIANCE: 75 @ 1316.10 -> 1280.00  P&L -2,707 (-2.74%)
+  TCS: 37 @ 2650.60 -> 2666.80  P&L +599 (+0.61%)
+  HDFCBANK: 115 @ 867.00 -> 879.90  P&L +1,484 (+1.49%)
+  INFY: 81 @ 1224.10 -> 1182.50  P&L -3,370 (-3.40%)
+  ICICIBANK: 59 @ 1674.00 -> 1673.80  P&L -12 (-0.01%)
