@@ -1,5 +1,5 @@
 {
-  "cash": 505102.797395508,
+  "cash": 599202.693305508,
   "positions": {
     "RELIANCE.NS": {
       "qty": 75,
@@ -19,12 +19,6 @@
       "stop": 823.65,
       "target": 997.05
     },
-    "INFY.NS": {
-      "qty": 81,
-      "entry": 1224.0999755859375,
-      "stop": 1162.89,
-      "target": 1407.71
-    },
     "ICICIBANK.NS": {
       "qty": 59,
       "entry": 1674.0,
@@ -32,5 +26,7 @@
       "target": 1925.1
     }
   },
-  "cooldown": {}
+  "cooldown": {
+    "INFY.NS": "2026-12-16"
+  }
 }
