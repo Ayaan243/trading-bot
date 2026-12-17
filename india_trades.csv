@@ -5,3 +5,5 @@ date,symbol,side,qty,price,reason
 2026-12-10,INFY.NS,BUY,81,1224.1,signal
 2026-12-10,ICICIBANK.NS,BUY,59,1674.0,signal
 2026-12-16,INFY.NS,SELL,81,1162.89,stop-loss
+2026-12-17,RELIANCE.NS,SELL,75,1250.29,stop-loss
+2026-12-17,TCS.NS,SELL,37,2518.07,stop-loss
