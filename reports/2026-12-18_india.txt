@@ -1,0 +1,14 @@
+INDIA PAPER BOT - 2026-12-18
+Equity: Rs 983,290
+Today: -1,490 (-0.15%)
+Total return: -16,710 (-1.67%)
+Nifty today: +0.27%
+Max drawdown: -1.62%
+Cash: Rs 785,956
+
+Trades today:
+  none
+
+Open positions:
+  HDFCBANK: 115 @ 867.00 -> 876.45  P&L +1,087 (+1.09%)
+  ICICIBANK: 59 @ 1674.00 -> 1636.30  P&L -2,224 (-2.25%)
