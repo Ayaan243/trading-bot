@@ -1,0 +1,11 @@
+US PAPER BOT - 2026-12-17
+Equity: $99,927.59
+Today: +39.90 (+0.04%)
+Cash: $98,389.97
+
+Orders filled today:
+  none
+
+Open positions:
+  AAPL: 2 @ 348.93 -> 329.37  P&L -39.12 (-5.61%)
+  MSFT: 2 @ 456.07 -> 439.44  P&L -33.27 (-3.65%)
