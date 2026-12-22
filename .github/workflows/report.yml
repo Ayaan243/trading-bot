@@ -27,18 +27,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install alpaca-py yfinance pandas
-      - run: python report.py
+           - run: python dashboard.py
         env:
-          MARKET: ${{ inputs.market || (github.event.schedule == '30 10 * * 1-5' && 'india' || 'us') }}
-          FORCE: ${{ inputs.force }}
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
           EMAIL_USER: ${{ secrets.EMAIL_USER }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
-      - name: Save report
-        run: |
-          git config user.name "paper-bot"
-          git config user.email "paper-bot@users.noreply.github.com"
-          git add -A
-          git diff --staged --quiet || (git commit -m "Daily report" && git pull --rebase && git push)
+          EMAIL_DASHBOARD: ${{ github.event.schedule != '30 21 * * 1-5' }}
