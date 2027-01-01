@@ -267,5 +267,10 @@ def main():
             print("Dashboard emailed to", to)
         except Exception as e:
             print("Email failed:", e)
+        try:
+        from lessons import lessons_html
+        parts.append(lessons_html())
+    except Exception as e:
+        parts.append(f'<section class="card"><h2>Lessons</h2><p class="bad">Could not load: {esc(e)}</p></section>')
 
 main()
