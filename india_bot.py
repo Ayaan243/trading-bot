@@ -3,21 +3,26 @@ from datetime import datetime, date
 from zoneinfo import ZoneInfo
 import yfinance as yf
 
-# ---- Settings ----
+# ---- Settings (unchanged from version 2) ----
 SYMBOLS = ["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "INFY.NS", "ICICIBANK.NS"]
 START_CASH = 1_000_000
-POSITION_PCT = 0.05         # each trade uses 5% of equity
+POSITION_PCT = 0.05
 STOP_LOSS_PCT = 0.05
 TAKE_PROFIT_PCT = 0.15
 MAX_POSITIONS = 3
-COST_PCT = 0.001            # 0.1% per trade to mimic brokerage/taxes/slippage
-MIN_GAP = 0.01              # fast average must be 1% above slow average to enter
-COOLDOWN_DAYS = 7           # wait after a stop-loss before re-buying that stock
+COST_PCT = 0.001
+MIN_GAP = 0.01
+COOLDOWN_DAYS = 7
 FORCE = os.environ.get("FORCE", "").lower() == "true"
 
 STATE = "india_portfolio.json"
 TRADES = "india_trades.csv"
 EQUITY = "india_equity.csv"
+JOURNAL = "india_journal.csv"
+JOURNAL_COLS = ["entry_date", "exit_date", "symbol", "qty", "entry_price", "exit_price",
+                "net_return_pct", "pnl_rs", "days_held", "exit_reason",
+                "nifty_above_200d", "nifty_dist_pct", "ma_gap_pct",
+                "vol20_pct", "rsi14", "ret20_pct"]
 IST = ZoneInfo("Asia/Kolkata")
 today = datetime.now(IST).date()
 
@@ -50,19 +55,54 @@ def log_equity(eq):
             w.writerow(["date", "equity"])
         w.writerow([today, round(eq, 2)])
 
+def journal_exit(sym, p, exit_price, reason):
+    """One row per finished trade, with the conditions it was entered under."""
+    net = exit_price * (1 - COST_PCT) / (p["entry"] * (1 + COST_PCT)) - 1
+    pnl = p["qty"] * (exit_price * (1 - COST_PCT) - p["entry"] * (1 + COST_PCT))
+    ed = p.get("entry_date")
+    days = (today - date.fromisoformat(ed)).days if ed else ""
+    c = p.get("context", {})
+    row = [ed or "", today, sym.replace(".NS", ""), p["qty"], round(p["entry"], 2),
+           round(exit_price, 2), round(net * 100, 2), round(pnl, 2), days, reason,
+           c.get("nifty_above_200d", ""), c.get("nifty_dist_pct", ""),
+           c.get("ma_gap_pct", ""), c.get("vol20_pct", ""),
+           c.get("rsi14", ""), c.get("ret20_pct", "")]
+    new = not os.path.exists(JOURNAL)
+    with open(JOURNAL, "a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(JOURNAL_COLS)
+        w.writerow(row)
+
 def get_data(sym):
     d = yf.Ticker(sym).history(period="1y", interval="1d", auto_adjust=True)
     return d.dropna()
 
-def market_ok():
-    """True only if Nifty 50 is above its 200-day average."""
+def market_state():
+    """(is Nifty above its 200-day average, how far above/below as a fraction)"""
     try:
         n = yf.Ticker("^NSEI").history(period="2y", interval="1d",
                                        auto_adjust=True).dropna()["Close"]
-        return bool(n.iloc[-1] > n.rolling(200).mean().iloc[-1])
+        ma = float(n.rolling(200).mean().iloc[-1])
+        last = float(n.iloc[-1])
+        return last > ma, last / ma - 1
     except Exception as e:
         print("Nifty check failed, treating market as NOT ok:", e)
-        return False
+        return False, None
+
+def entry_context(close, fast, slow, mkt_ok, mkt_dist):
+    d = close.diff()
+    up = float(d.clip(lower=0).ewm(alpha=1 / 14).mean().iloc[-1])
+    dn = float((-d.clip(upper=0)).ewm(alpha=1 / 14).mean().iloc[-1])
+    rsi = 100 - 100 / (1 + up / dn) if dn > 0 else 100.0
+    return {
+        "nifty_above_200d": bool(mkt_ok),
+        "nifty_dist_pct": round(mkt_dist * 100, 2) if mkt_dist is not None else "",
+        "ma_gap_pct": round((fast / slow - 1) * 100, 2),
+        "vol20_pct": round(float(close.pct_change().rolling(20).std().iloc[-1]) * 100, 2),
+        "rsi14": round(rsi, 1),
+        "ret20_pct": round((float(close.iloc[-1]) / float(close.iloc[-21]) - 1) * 100, 2),
+    }
 
 def main():
     state = load_state()
@@ -78,10 +118,10 @@ def main():
         print(f"No bar for {today} (weekend/holiday, last bar {last_bar}). Exiting.")
         return
 
-    mkt_ok = market_ok()
+    mkt_ok, mkt_dist = market_state()
     print("Nifty above 200-day average:", mkt_ok)
 
-    # 1) Check stops / targets on held positions
+    # 1) Stops / targets on held positions
     for sym in list(positions):
         p = positions[sym]
         bar = data[sym].iloc[-1]
@@ -93,6 +133,7 @@ def main():
         if exit_price:
             cash += p["qty"] * exit_price * (1 - COST_PCT)
             log_trade(sym, "SELL", p["qty"], exit_price, reason)
+            journal_exit(sym, p, exit_price, reason)
             print(f"{sym}: SELL {p['qty']} @ {exit_price:.2f} ({reason})")
             if reason == "stop-loss":
                 cooldown[sym] = str(today)
@@ -119,6 +160,7 @@ def main():
                 p = positions.pop(sym)
                 cash += p["qty"] * price * (1 - COST_PCT)
                 log_trade(sym, "SELL", p["qty"], price, "signal off")
+                journal_exit(sym, p, price, "signal off")
                 print(f"   -> SELL {p['qty']}")
             else:
                 print("   -> holding")
@@ -140,7 +182,9 @@ def main():
         cash -= cost
         positions[sym] = {"qty": qty, "entry": price,
                           "stop": round(price * (1 - STOP_LOSS_PCT), 2),
-                          "target": round(price * (1 + TAKE_PROFIT_PCT), 2)}
+                          "target": round(price * (1 + TAKE_PROFIT_PCT), 2),
+                          "entry_date": str(today),
+                          "context": entry_context(close, fast, slow, mkt_ok, mkt_dist)}
         log_trade(sym, "BUY", qty, price, "signal")
         print(f"   -> BUY {qty}")
 
